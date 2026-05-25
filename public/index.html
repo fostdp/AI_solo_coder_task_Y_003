@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>黏菌生长图案模拟器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .simulator-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .simulator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: #0f0f23;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        #canvas {
+            display: block;
+            background: #000;
+            border-radius: 10px;
+            cursor: crosshair;
+            width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            cursor: pointer;
+        }
+
+        .value-display {
+            font-size: 0.85rem;
+            color: #00d4ff;
+            text-align: right;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #ff4757, #ff6b81);
+            color: #fff;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .food-info {
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.85rem;
+        }
+
+        .param-warning {
+            display: none;
+            background: rgba(255, 165, 0, 0.2);
+            border: 1px solid #ffa500;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.85rem;
+            color: #ffa500;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gallery {
+            display: none;
+        }
+
+        .gallery.active {
+            display: block;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .gallery-item-info {
+            padding: 15px;
+        }
+
+        .gallery-item-info h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .gallery-item-info p {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+            margin-bottom: 10px;
+        }
+
+        .gallery-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .gallery-item-actions .btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination .btn {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .instructions {
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .instructions strong {
+            color: #7c3aed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧫 黏菌生长图案模拟器</h1>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="simulator">模拟器</button>
+                <button class="tab-btn" data-tab="gallery">画廊</button>
+            </div>
+        </header>
+
+        <div id="simulator" class="simulator">
+            <div class="simulator-container">
+                <div class="canvas-wrapper">
+                    <canvas id="canvas"></canvas>
+                </div>
+
+                <div class="controls">
+                    <div class="instructions">
+                        <strong>操作说明：</strong><br>
+                        • 点击画布放置食物点<br>
+                        • 右键点击删除最近的食物点<br>
+                        • 调整参数后点击"重置"应用
+                    </div>
+
+                    <div class="control-group">
+                        <label>粒子数量</label>
+                        <input type="range" id="particleCount" min="500" max="10000" value="3000" step="100">
+                        <div class="value-display" id="particleCountValue">3000</div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>扩散速率</label>
+                        <input type="range" id="diffusionRate" min="0.1" max="2" value="0.8" step="0.1">
+                        <div class="value-display" id="diffusionRateValue">0.8</div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>衰减系数</label>
+                        <input type="range" id="decayRate" min="0.9" max="0.999" value="0.97" step="0.001">
+                        <div class="value-display" id="decayRateValue">0.97</div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>感知距离</label>
+                        <input type="range" id="sensorDistance" min="5" max="50" value="20" step="1">
+                        <div class="value-display" id="sensorDistanceValue">20</div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>转向角度</label>
+                        <input type="range" id="turnAngle" min="5" max="60" value="30" step="1">
+                        <div class="value-display" id="turnAngleValue">30°</div>
+                    </div>
+
+                    <div class="food-info">
+                        <strong>食物点数量：</strong><span id="foodCount">0</span>
+                    </div>
+
+                    <div id="paramWarning" class="param-warning"></div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="startBtn">开始</button>
+                        <button class="btn btn-secondary" id="pauseBtn">暂停</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" id="resetBtn">重置</button>
+                        <button class="btn btn-primary" id="saveBtn">保存截图</button>
+                    </div>
+                    <button class="btn btn-danger" id="clearFoodBtn">清除食物点</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gallery" class="gallery">
+            <div class="gallery-grid" id="galleryGrid"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="saveModal">
+        <div class="modal-content">
+            <h3>保存图案</h3>
+            <input type="text" id="patternTitle" placeholder="输入图案名称...">
+            <div class="btn-group">
+                <button class="btn btn-primary" id="confirmSave">保存</button>
+                <button class="btn btn-secondary" id="cancelSave">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

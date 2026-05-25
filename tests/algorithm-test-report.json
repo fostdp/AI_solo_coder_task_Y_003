@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-05-13T04:39:29.744Z",
+  "results": [
+    {
+      "test": "扩散稳态测试",
+      "passed": true,
+      "initialAvgDistance": 10.100145555487842,
+      "finalAvgDistance": 5.770038152574274,
+      "centerDensity": 253,
+      "edgeDensity": 0,
+      "densityRatio": null
+    },
+    {
+      "test": "趋化偏向测试",
+      "passed": true,
+      "initialTowards": 463,
+      "finalTowards": 695,
+      "bias": 19.5,
+      "expectedBias": 15
+    },
+    {
+      "test": "性能扩展测试",
+      "passed": true,
+      "results": [
+        {
+          "particleCount": 1000,
+          "totalTime": 74,
+          "msPerFrame": 0.74,
+          "fps": 1351.3513513513515
+        },
+        {
+          "particleCount": 3000,
+          "totalTime": 100,
+          "msPerFrame": 1,
+          "fps": 1000
+        },
+        {
+          "particleCount": 5000,
+          "totalTime": 121,
+          "msPerFrame": 1.21,
+          "fps": 826.4462809917355
+        },
+        {
+          "particleCount": 10000,
+          "totalTime": 182,
+          "msPerFrame": 1.82,
+          "fps": 549.4505494505495
+        }
+      ],
+      "targetFPS": 10
+    },
+    {
+      "test": "食物梯度测试",
+      "passed": true,
+      "distanceBuckets": {
+        "0-20px": 1000,
+        "21-40px": 0,
+        "41-60px": 0,
+        "61-80px": 0,
+        "80+px": 0
+      },
+      "gradientRatio": null
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "total": 4,
+    "passRate": 1
+  }
+}
